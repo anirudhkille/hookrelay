@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Light theme (design.md) */
+:root {
+  color-scheme: light;
+
+  --background: #ffffff;
+  --surface: #f6f7f9;
+  --surface-hover: #eceef2;
+  --border: #dde1e7;
+  --foreground: #14171c;
+  --muted: #5b6472;
+  --primary: #5b45d6;
+  --primary-foreground: #ffffff;
+  --success: #1a7f37;
+  --warning: #8a5d00;
+  --danger: #c62f28;
+}
+
+/* Dark theme, the default (design.md) */
+.dark {
+  color-scheme: dark;
+
+  --background: #0b0d10;
+  --surface: #14171c;
+  --surface-hover: #1c2027;
+  --border: #272c35;
+  --foreground: #e8eaed;
+  --muted: #9aa3af;
+  --primary: #8b7cf6;
+  --primary-foreground: #0b0d10;
+  --success: #3fb950;
+  --warning: #d29922;
+  --danger: #f85149;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  --radius-badge: 4px;
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-pill: 9999px;
+
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 1.25;
+}
+
+@layer base {
+  body {
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    line-height: 1.25;
+  }
+
+  ::selection {
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

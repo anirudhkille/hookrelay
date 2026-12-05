@@ -1,0 +1,32 @@
+{
+  "name": "hookrelay",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run build:web && bun run --cwd apps/worker dev",
+    "dev:web": "bun run --cwd apps/web dev",
+    "dev:worker": "bun run --cwd apps/worker dev",
+    "build": "bun run build:web",
+    "build:web": "bun run --cwd apps/web build",
+    "db:generate": "bun run --cwd packages/db generate",
+    "db:migrate:local": "bun run --cwd apps/worker db:migrate:local",
+    "db:migrate:remote": "bun run --cwd apps/worker db:migrate:remote",
+    "deploy:dry-run": "bun run --cwd apps/worker deploy:dry-run",
+    "lint": "oxlint --deny-warnings",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "bun run --cwd packages/shared typecheck && bun run --cwd packages/db typecheck && bun run --cwd apps/worker typecheck && bun run --cwd apps/web typecheck",
+    "test": "bun test",
+    "check": "bun run lint && bun run typecheck && bun run test && bun run build"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "oxlint": "^1.96.0",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2"
+  }
+}

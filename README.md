@@ -1,0 +1,171 @@
+# HookRelay
+
+Capture, inspect and replay webhooks, with automatic retries and signed delivery.
+
+This repository contains the project skeleton and GitHub authentication. Webhook capture and relay
+features land next.
+
+## Stack
+
+- Bun workspaces, strict TypeScript, Oxlint, Prettier, `bun test`
+- Next.js static export with Tailwind CSS v4 and Geist fonts
+- Hono on Cloudflare Workers
+- D1 with Drizzle ORM, Cloudflare Queues, SQLite-backed Durable Objects, Cron Triggers
+
+One Worker serves the exported web app and the API on the same origin.
+
+## Layout
+
+```
+apps/web/src/app/          routes only
+apps/web/src/features/     feature components, hooks, api, store, types
+apps/web/src/shared/       ui and lib
+apps/worker/src/features/  routes, service, repository, consumer per feature
+apps/worker/src/shared/    middleware and lib
+apps/worker/src/index.ts   fetch, queue and scheduled handlers
+packages/db                Drizzle schema and migrations
+packages/shared            Zod schemas and shared types
+```
+
+Features are `auth`, `endpoints`, `requests`, `deliveries` and `live`. Import another feature only
+through its `index.ts`; shared code never imports features.
+
+## Prerequisites
+
+- Bun 1.4 or newer
+- A Cloudflare account only for deploying (local development runs entirely on your machine)
+- A GitHub OAuth App for sign-in (see below)
+
+## Local development
+
+```sh
+bun install
+```
+
+Create a GitHub OAuth App for local development. GitHub allows one callback URL per app, so use a
+separate app (or update the callback) when you deploy.
+
+- Homepage URL: `http://localhost:8787`
+- Authorization callback URL: `http://localhost:8787/api/auth/callback`
+
+Then copy the example secrets file and fill in the three values:
+
+```sh
+# macOS / Linux
+cp apps/worker/.dev.vars.example apps/worker/.dev.vars
+# Windows PowerShell
+Copy-Item apps/worker/.dev.vars.example apps/worker/.dev.vars
+```
+
+`SESSION_SECRET` must be at least 32 random characters; `GITHUB_CLIENT_ID` and
+`GITHUB_CLIENT_SECRET` come from the OAuth App. Health checks work without these values; sign-in
+returns `503 auth_not_configured` until they are set.
+
+Apply the migrations to the local D1 database:
+
+```sh
+bun run db:migrate:local
+```
+
+Start the Worker; the dev script exports the web app first:
+
+```sh
+bun run dev
+```
+
+Open <http://localhost:8787>. The exported files are served from `apps/web/out`, and everything
+under `/api/*` and `/h/*` goes to the Worker first. Sign in from the landing page with GitHub.
+
+Authentication uses an opaque session token in an `HttpOnly`, `SameSite=Lax` cookie (marked
+`Secure` over HTTPS). D1 stores only an HMAC of the token. Sessions last 30 days, and the cron
+trigger removes expired rows. GitHub access tokens are never stored.
+
+Check the database connection:
+
+```sh
+curl http://localhost:8787/api/health
+# {"service":"hookrelay","status":"ok","database":"ok","checkedAt":"..."}
+```
+
+If D1 cannot be reached the endpoint answers `503` with `"status":"degraded"` and
+`"database":"error"`, so monitoring can tell the two cases apart.
+
+To work on the UI with hot reload, run `bun run dev:web` and open <http://localhost:3000>. API
+routes are not proxied in that mode; use `bun run dev` for the combined app.
+
+### Scripts
+
+| Command                     | What it does                                                  |
+| --------------------------- | ------------------------------------------------------------- |
+| `bun run dev`               | Build the web app, then run the Worker locally on port 8787   |
+| `bun run dev:web`           | Next.js dev server for UI work only                           |
+| `bun run build`             | Static export of the web app to `apps/web/out`                |
+| `bun run lint`              | Oxlint with warnings treated as errors                        |
+| `bun run format`            | Prettier write                                                |
+| `bun run typecheck`         | `tsc --noEmit` in every workspace                             |
+| `bun test`                  | Unit tests in every workspace                                 |
+| `bun run check`             | Lint, typecheck, tests and build in one go                    |
+| `bun run db:generate`       | Generate a Drizzle migration from `packages/db/src/schema.ts` |
+| `bun run db:migrate:local`  | Apply migrations to the local D1 database                     |
+| `bun run db:migrate:remote` | Apply migrations to the deployed D1 database                  |
+| `bun run deploy:dry-run`    | Bundle and validate the Worker without uploading anything     |
+
+## Configuration
+
+`apps/worker/wrangler.jsonc` declares:
+
+- `DB`: D1 binding, migrations read from `packages/db/migrations`
+- `DELIVERY_QUEUE`: queue producer and consumer for `hookrelay-deliveries`
+- `ENDPOINT_ROOM`: Durable Object class `EndpointRoom`, declared through the top-level `exports`
+  field with SQLite storage (one object per endpoint)
+- `ASSETS`: the exported web app in `apps/web/out`, with `/api/*` and `/h/*` routed to the Worker
+- A cron trigger every 5 minutes for cleanup and recovery
+
+Auth secrets are read from Wrangler secrets in production and from `apps/worker/.dev.vars` locally:
+
+- `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`: the GitHub OAuth App credentials
+- `SESSION_SECRET`: at least 32 random characters, used to HMAC session tokens before storage
+
+The `database_id` is a placeholder. Replace it with the id printed by `wrangler d1 create` before
+deploying. The custom domain for `hooks.anirudhkille.com` is intentionally not configured yet.
+
+## Deploying
+
+These steps create and change Cloudflare resources. Run them only when you are ready, and switch
+the placeholder `database_id` first.
+
+Before deploying, create a production GitHub OAuth App (or update the existing one) with the
+deployed callback URL, for example `https://hooks.anirudhkille.com/api/auth/callback`. Update the
+URL if you deploy on a different domain.
+
+```sh
+# 1. Create the D1 database, then copy its database_id into wrangler.jsonc
+bunx wrangler d1 create hookrelay
+
+# 2. Create the queue (producers and consumers in wrangler.jsonc will then bind to it)
+bunx wrangler queues create hookrelay-deliveries
+
+# 3. Set production secrets; never commit them
+bunx wrangler secret put GITHUB_CLIENT_ID --config apps/worker/wrangler.jsonc
+bunx wrangler secret put GITHUB_CLIENT_SECRET --config apps/worker/wrangler.jsonc
+bunx wrangler secret put SESSION_SECRET --config apps/worker/wrangler.jsonc
+
+# 4. Build the static app, apply remote migrations, deploy
+bun run build
+bun run db:migrate:remote
+bun run --cwd apps/worker deploy
+```
+
+Add a custom domain in `wrangler.jsonc` under `routes` when DNS is ready. A dry run of the deploy,
+which uploads nothing, is:
+
+```sh
+bun run deploy:dry-run
+```
+
+## Design tokens
+
+`apps/web/src/app/globals.css` defines the colors, radii and fonts from `design.md` as CSS
+variables and maps them into Tailwind v4 through `@theme`. Dark is the default (`html.dark`); the
+light tokens are already defined. Use utilities such as `bg-surface`, `text-muted`,
+`border-border`, `rounded-card` and `font-mono` instead of hard-coded values.

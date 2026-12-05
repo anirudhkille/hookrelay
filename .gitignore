@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+.wrangler/
+.turbo/
+coverage/
+.dev.vars
+*.log
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store

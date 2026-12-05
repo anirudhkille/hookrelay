@@ -1,0 +1,56 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "hookrelay",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-05",
+  "assets": {
+    "directory": "../web/out",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/h/*"],
+  },
+  "observability": {
+    "enabled": true,
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hookrelay",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "../../packages/db/migrations",
+    },
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "DELIVERY_QUEUE",
+        "queue": "hookrelay-deliveries",
+      },
+    ],
+    "consumers": [
+      {
+        "queue": "hookrelay-deliveries",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 5,
+      },
+    ],
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ENDPOINT_ROOM",
+        "class_name": "EndpointRoom",
+      },
+    ],
+  },
+  "exports": {
+    "EndpointRoom": {
+      "type": "durable-object",
+      "storage": "sqlite",
+    },
+  },
+  "triggers": {
+    "crons": ["*/5 * * * *"],
+  },
+}

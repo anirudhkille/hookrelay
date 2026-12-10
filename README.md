@@ -2,8 +2,8 @@
 
 Capture, inspect and replay webhooks, with automatic retries and signed delivery.
 
-This repository contains the project skeleton and GitHub authentication. Webhook capture and relay
-features land next.
+This repository contains the project skeleton, GitHub authentication and endpoint management. Webhook
+capture and relay features land next.
 
 The Worker is deployed at <https://hookrelay.anirudhkille.workers.dev>.
 
@@ -76,11 +76,28 @@ bun run dev
 ```
 
 Open <http://localhost:8787>. The exported files are served from `apps/web/out`, and everything
-under `/api/*` and `/h/*` goes to the Worker first. Sign in from the landing page with GitHub.
+under `/api/*` and `/h/*` goes to the Worker first. Sign in from the landing page with GitHub, then
+open the endpoints page to create your first webhook URL.
 
 Authentication uses an opaque session token in an `HttpOnly`, `SameSite=Lax` cookie (marked
 `Secure` over HTTPS). D1 stores only an HMAC of the token. Sessions last 30 days, and the cron
 trigger removes expired rows. GitHub access tokens are never stored.
+
+### Endpoints
+
+Signed-in users can create, rename and delete endpoints. Each endpoint gets a random 10-character
+slug and a URL under `/h/:slug`; every endpoint also gets a signing secret stored for the future
+HMAC delivery feature. Signing secrets are never returned by the API.
+
+- `GET /api/endpoints` lists the signed-in user's endpoints
+- `POST /api/endpoints` creates an endpoint from `{ "name": "...", "destinationUrl"?: "..." }`
+- `PATCH /api/endpoints/:id` updates the name or destination; send `"destinationUrl": null` to clear it
+- `DELETE /api/endpoints/:id` deletes the endpoint and its captured data
+
+All endpoint routes require a session. Writes also require a same-origin `Origin` (or `Referer`)
+header. Destinations must be public HTTPS URLs: credentials, IP literals, localhost, internal names
+and single-label hosts are rejected. Ownership is enforced in every query, so another user's
+endpoint is reported as `404 endpoint_not_found`.
 
 Check the database connection:
 

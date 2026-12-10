@@ -66,3 +66,12 @@ describe("auth routes", () => {
     expect(await response.json()).toEqual({ error: "unauthorized" });
   });
 });
+
+describe("endpoint routes", () => {
+  it("rejects /api/endpoints without a session", async () => {
+    const response = await app.request("/api/endpoints", {}, createEnv("ok"));
+
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({ error: "unauthorized" });
+  });
+});

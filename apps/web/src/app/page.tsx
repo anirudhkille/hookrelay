@@ -16,8 +16,8 @@ export default function HomePage() {
       <section className="rounded-card border border-border bg-surface p-4">
         <h2 className="text-sm font-medium">Project status</h2>
         <p className="mt-1 text-sm text-muted">
-          GitHub sign-in is live. Webhook features land one at a time. The API health check is
-          available at{" "}
+          GitHub sign-in is live. Create an endpoint to get a webhook URL; request capture and relay
+          land next. The API health check is available at{" "}
           <a
             className="font-mono text-primary underline-offset-4 hover:underline"
             href="/api/health"

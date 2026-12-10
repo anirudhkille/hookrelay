@@ -1,7 +1,8 @@
 import { healthResponseSchema } from "@hookrelay/shared";
 import { Hono } from "hono";
 import type { AppEnv } from "./app-env";
-import { createAuthRoutes, createAuthService } from "./features/auth";
+import { createAuthRoutes, createAuthService, requireUser } from "./features/auth";
+import { createEndpointRoutes, createEndpointService } from "./features/endpoints";
 import { errorHandler } from "./shared/middleware/error-handler";
 
 export const app = new Hono<AppEnv>();
@@ -36,6 +37,14 @@ app.get("/api/health", async (c) => {
 });
 
 app.route("/api/auth", createAuthRoutes(createAuthService));
+
+app.route(
+  "/api/endpoints",
+  createEndpointRoutes({
+    service: createEndpointService,
+    authenticate: requireUser(createAuthService),
+  }),
+);
 
 app.notFound((c) => {
   if (c.req.path.startsWith("/api/")) {

@@ -4,7 +4,6 @@ import type { AuthUser } from "@hookrelay/shared";
 import { useEffect, useState } from "react";
 import { Button, ButtonLink } from "@/shared/ui/button";
 import { fetchCurrentUser, logout } from "../api/auth-api";
-
 type AuthState =
   | { status: "loading" }
   | { status: "signed-out" }
@@ -133,16 +132,21 @@ export function AuthPanel() {
             Signed in as{" "}
             <span className="font-mono text-xs text-foreground">{state.user.email}</span>
           </p>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={signingOut}
-            onClick={() => {
-              void handleSignOut();
-            }}
-          >
-            {signingOut ? "Signing out…" : "Sign out"}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink href="/endpoints/" variant="primary" size="sm">
+              Endpoints
+            </ButtonLink>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={signingOut}
+              onClick={() => {
+                void handleSignOut();
+              }}
+            >
+              {signingOut ? "Signing out…" : "Sign out"}
+            </Button>
+          </div>
         </div>
       ) : null}
     </section>

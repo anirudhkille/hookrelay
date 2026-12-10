@@ -5,6 +5,8 @@ Capture, inspect and replay webhooks, with automatic retries and signed delivery
 This repository contains the project skeleton and GitHub authentication. Webhook capture and relay
 features land next.
 
+The Worker is deployed at <https://hookrelay.anirudhkille.workers.dev>.
+
 ## Stack
 
 - Bun workspaces, strict TypeScript, Oxlint, Prettier, `bun test`
@@ -126,35 +128,54 @@ Auth secrets are read from Wrangler secrets in production and from `apps/worker/
 - `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`: the GitHub OAuth App credentials
 - `SESSION_SECRET`: at least 32 random characters, used to HMAC session tokens before storage
 
-The `database_id` is a placeholder. Replace it with the id printed by `wrangler d1 create` before
-deploying. The custom domain for `hooks.anirudhkille.com` is intentionally not configured yet.
+The D1 database and queue for the deployed Worker already exist; `database_id` is set in
+`wrangler.jsonc`. The custom domain for `hooks.anirudhkille.com` is intentionally not configured
+yet.
 
-## Deploying
+## Cloudflare deployment
 
-These steps create and change Cloudflare resources. Run them only when you are ready, and switch
-the placeholder `database_id` first.
+The Worker, D1 database, queue and production secrets are already configured for
+`https://hookrelay.anirudhkille.workers.dev`.
 
-Before deploying, create a production GitHub OAuth App (or update the existing one) with the
-deployed callback URL, for example `https://hooks.anirudhkille.com/api/auth/callback`. Update the
-URL if you deploy on a different domain.
+The production GitHub OAuth App must use this callback URL:
+
+```text
+https://hookrelay.anirudhkille.workers.dev/api/auth/callback
+```
+
+### Redeploying
 
 ```sh
-# 1. Create the D1 database, then copy its database_id into wrangler.jsonc
-bunx wrangler d1 create hookrelay
+bun run build
+bun run db:migrate:remote   # only when the schema changed
+bun run --cwd apps/worker deploy
+```
 
-# 2. Create the queue (producers and consumers in wrangler.jsonc will then bind to it)
-bunx wrangler queues create hookrelay-deliveries
+### Fresh environment
 
-# 3. Set production secrets; never commit them
-bunx wrangler secret put GITHUB_CLIENT_ID --config apps/worker/wrangler.jsonc
-bunx wrangler secret put GITHUB_CLIENT_SECRET --config apps/worker/wrangler.jsonc
-bunx wrangler secret put SESSION_SECRET --config apps/worker/wrangler.jsonc
+For a different Cloudflare account or project, create the resources first:
 
-# 4. Build the static app, apply remote migrations, deploy
+```sh
+bun run --cwd apps/worker wrangler -- d1 create hookrelay
+bun run --cwd apps/worker wrangler -- queues create hookrelay-deliveries
+```
+
+Copy the returned D1 id into `database_id` in `apps/worker/wrangler.jsonc`. Then set the three
+secrets and deploy:
+
+```sh
+bun run --cwd apps/worker wrangler -- secret put GITHUB_CLIENT_ID
+bun run --cwd apps/worker wrangler -- secret put GITHUB_CLIENT_SECRET
+bun run --cwd apps/worker wrangler -- secret put SESSION_SECRET
+
 bun run build
 bun run db:migrate:remote
 bun run --cwd apps/worker deploy
 ```
+
+Secrets are encrypted and available to the Worker as `env.GITHUB_CLIENT_ID`,
+`env.GITHUB_CLIENT_SECRET` and `env.SESSION_SECRET`. Never put them in `wrangler.jsonc` or commit
+them.
 
 Add a custom domain in `wrangler.jsonc` under `routes` when DNS is ready. A dry run of the deploy,
 which uploads nothing, is:

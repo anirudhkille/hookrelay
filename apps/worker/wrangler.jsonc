@@ -16,7 +16,7 @@
     {
       "binding": "DB",
       "database_name": "hookrelay",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "738de052-f800-4013-b259-12afa8d3b40f",
       "migrations_dir": "../../packages/db/migrations",
     },
   ],

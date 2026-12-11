@@ -2,7 +2,7 @@
 
 import type { Endpoint } from "@hookrelay/shared";
 import { useState } from "react";
-import { Button } from "@/shared/ui/button";
+import { Button, ButtonLink } from "@/shared/ui/button";
 import { deleteEndpoint } from "../api/endpoints-api";
 
 interface EndpointListProps {
@@ -70,6 +70,13 @@ export function EndpointList({ endpoints, onDeleted }: EndpointListProps) {
               </div>
 
               <div className="flex shrink-0 flex-wrap gap-2">
+                <ButtonLink
+                  href={`/requests/?endpoint=${encodeURIComponent(endpoint.id)}`}
+                  size="sm"
+                  variant="primary"
+                >
+                  Requests
+                </ButtonLink>
                 <Button
                   size="sm"
                   variant="secondary"

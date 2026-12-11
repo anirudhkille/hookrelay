@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { hmacSha256Hex, randomToken, timingSafeEqual } from "./crypto";
+import { hmacSha256Hex, hmacSha256HexBytes, randomToken, timingSafeEqual } from "./crypto";
 
 describe("hmacSha256Hex", () => {
   it("matches the RFC 4231 test vector", async () => {
@@ -13,6 +13,17 @@ describe("hmacSha256Hex", () => {
     const second = await hmacSha256Hex("secret-two", "value");
 
     expect(first).not.toBe(second);
+  });
+});
+
+describe("hmacSha256HexBytes", () => {
+  it("signs raw bytes", async () => {
+    const digest = await hmacSha256HexBytes(
+      "signing-secret",
+      new Uint8Array([0x00, 0x01, 0xff]).buffer,
+    );
+
+    expect(digest).toBe("ed0e3038cc1ce48318e64bcab09c23e37ec406af753f4970c90cc5f752599a03");
   });
 });
 

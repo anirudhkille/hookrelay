@@ -78,7 +78,7 @@ export function EndpointsScreen() {
           <p className="font-mono text-xs tracking-widest text-muted uppercase">Webhook capture</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">Endpoints</h1>
           <p className="mt-2 max-w-prose text-sm text-muted">
-            Each endpoint gets a unique URL for senders. Requests and delivery come next.
+            Each endpoint gets a unique URL for senders. Open Requests to inspect what arrives.
           </p>
         </div>
         <ButtonLink href="/" variant="ghost" size="sm">

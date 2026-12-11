@@ -9,16 +9,21 @@ const endpointNameSchema = z
   .min(1, "name is required")
   .max(ENDPOINT_NAME_MAX_LENGTH, `name must be at most ${ENDPOINT_NAME_MAX_LENGTH} characters`);
 
-const endpointSlugSchema = z
+export const endpointSlugSchema = z
   .string()
   .regex(new RegExp(`^[a-z2-7]{${ENDPOINT_SLUG_LENGTH}}$`), "invalid endpoint slug");
 
 const blockedHostnameSuffixes = [".localhost", ".local", ".internal", ".home.arpa"];
+const blockedHostnames = new Set(["hookrelay.anirudhkille.workers.dev", "hooks.anirudhkille.com"]);
 
 function isBlockedHostname(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/\.$/, "");
 
   if (host === "" || host === "localhost" || host.includes(":")) {
+    return true;
+  }
+
+  if (blockedHostnames.has(host)) {
     return true;
   }
 

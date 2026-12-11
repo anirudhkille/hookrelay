@@ -1,4 +1,11 @@
-import { customType, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import {
+  customType,
+  index,
+  integer,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 
 /**
@@ -55,19 +62,30 @@ export const requests = sqliteTable(
     query: text("query", { mode: "json" }).$type<Array<[string, string]>>().notNull(),
     body: bodyBytes("body").notNull(),
     receivedAt: integer("received_at", { mode: "timestamp_ms" }).notNull(),
+    queuedAt: integer("queued_at", { mode: "timestamp_ms" }),
   },
-  (table) => [index("requests_endpoint_received_idx").on(table.endpointId, table.receivedAt)],
+  (table) => [
+    index("requests_endpoint_received_idx").on(table.endpointId, table.receivedAt),
+    index("requests_queued_idx").on(table.queuedAt, table.receivedAt),
+  ],
 );
 
-export const deliveries = sqliteTable("deliveries", {
-  id: text("id").primaryKey(),
-  requestId: text("request_id")
-    .notNull()
-    .references(() => requests.id, { onDelete: "cascade" }),
-  attempt: integer("attempt").notNull(),
-  status: text("status").notNull(),
-  responseCode: integer("response_code"),
-  durationMs: integer("duration_ms"),
-  error: text("error"),
-  createdAt: createdAt(),
-});
+export const deliveries = sqliteTable(
+  "deliveries",
+  {
+    id: text("id").primaryKey(),
+    requestId: text("request_id")
+      .notNull()
+      .references(() => requests.id, { onDelete: "cascade" }),
+    runId: text("run_id").notNull(),
+    attempt: integer("attempt").notNull(),
+    status: text("status").notNull(),
+    responseCode: integer("response_code"),
+    durationMs: integer("duration_ms"),
+    error: text("error"),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex("deliveries_run_attempt_unique").on(table.requestId, table.runId, table.attempt),
+  ],
+);

@@ -6,6 +6,10 @@ import { ApiError } from "../lib/errors";
 /** The Worker's single error handler. Never logs secrets or captured payloads. */
 export const errorHandler: ErrorHandler<AppEnv> = (error, c) => {
   if (error instanceof ApiError) {
+    for (const [name, value] of Object.entries(error.headers ?? {})) {
+      c.header(name, value);
+    }
+
     return c.json({ error: error.code }, error.status);
   }
 

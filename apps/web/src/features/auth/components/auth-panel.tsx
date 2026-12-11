@@ -136,6 +136,9 @@ export function AuthPanel() {
             <ButtonLink href="/endpoints/" variant="primary" size="sm">
               Endpoints
             </ButtonLink>
+            <ButtonLink href="/requests/" variant="secondary" size="sm">
+              Requests
+            </ButtonLink>
             <Button
               variant="secondary"
               size="sm"

@@ -2,8 +2,9 @@
 
 Capture, inspect and replay webhooks, with automatic retries and signed delivery.
 
-This repository contains the project skeleton, GitHub authentication and endpoint management. Webhook
-capture and relay features land next.
+This repository contains GitHub authentication, endpoint management, webhook capture and inspection,
+queued relay with retries and HMAC signing, manual replay, live updates, per-endpoint rate limiting,
+and retention cleanup.
 
 The Worker is deployed at <https://hookrelay.anirudhkille.workers.dev>.
 
@@ -77,7 +78,8 @@ bun run dev
 
 Open <http://localhost:8787>. The exported files are served from `apps/web/out`, and everything
 under `/api/*` and `/h/*` goes to the Worker first. Sign in from the landing page with GitHub, then
-open the endpoints page to create your first webhook URL.
+open the endpoints page to create your first webhook URL and send it a request. Open Requests from
+the endpoint row to inspect what arrived.
 
 Authentication uses an opaque session token in an `HttpOnly`, `SameSite=Lax` cookie (marked
 `Secure` over HTTPS). D1 stores only an HMAC of the token. Sessions last 30 days, and the cron
@@ -86,8 +88,8 @@ trigger removes expired rows. GitHub access tokens are never stored.
 ### Endpoints
 
 Signed-in users can create, rename and delete endpoints. Each endpoint gets a random 10-character
-slug and a URL under `/h/:slug`; every endpoint also gets a signing secret stored for the future
-HMAC delivery feature. Signing secrets are never returned by the API.
+slug and a URL under `/h/:slug`; every endpoint also gets a signing secret used to sign relayed
+requests. Signing secrets are never returned by the API.
 
 - `GET /api/endpoints` lists the signed-in user's endpoints
 - `POST /api/endpoints` creates an endpoint from `{ "name": "...", "destinationUrl"?: "..." }`
@@ -98,6 +100,61 @@ All endpoint routes require a session. Writes also require a same-origin `Origin
 header. Destinations must be public HTTPS URLs: credentials, IP literals, localhost, internal names
 and single-label hosts are rejected. Ownership is enforced in every query, so another user's
 endpoint is reported as `404 endpoint_not_found`.
+
+### Requests
+
+Send any HTTP method to `/h/:slug` to capture a request. The Worker stores the method, headers,
+query parameters and raw body, then answers `202` with the new request id. Bodies are limited to
+256 KB; larger requests are rejected with `413 payload_too_large`. Unknown or malformed slugs return
+`404 endpoint_not_found`. Each endpoint accepts at most 60 requests per minute; excess requests get
+`429 rate_limited` with a `Retry-After` header.
+
+- `GET /api/endpoints/:id/requests` lists captured requests, newest first
+- `GET /api/requests/:id` returns headers, query, body and deliveries
+- List pagination uses `limit` (default 25, maximum 100) plus the `before` and `beforeId` cursor
+  values returned as `nextCursor`
+
+Request routes require a session and enforce endpoint ownership. Responses are never cached. The
+detail view returns a body as UTF-8 when it is valid UTF-8, otherwise as base64; captured content is
+rendered as text, never as HTML.
+
+### Relay and deliveries
+
+Requests are forwarded only when the endpoint has a destination URL. The queue message contains
+IDs and retry metadata, never the body. The consumer loads the stored request and sends the original
+method, query, headers and raw body to the destination. `GET` and `HEAD` requests are sent without a
+body.
+
+Relayed requests include:
+
+- `X-HookRelay-Id`: the request id, for deduplication
+- `X-HookRelay-Attempt`: the attempt number, starting at 1
+- `X-HookRelay-Signature`: `sha256=<hex>`, an HMAC-SHA256 of the raw body using the endpoint's
+  signing secret
+
+Delivery is at-least-once. A request gets up to five attempts with 30, 120, 480 and 1800 second
+backoff, all within a one-hour deadline. Network errors, timeouts, `429` and `5xx` responses are
+retried; other `4xx` responses are recorded as failures without retrying. Every attempt writes a
+delivery row with status, response code, duration and error.
+
+Destinations are revalidated at delivery time. Only public HTTPS URLs are accepted, credentials and
+internal hosts are rejected, and redirects are not followed. Workers cannot pin the resolved IP
+address, so this validation is not a complete defense against DNS rebinding.
+
+### Replay and live updates
+
+- `POST /api/requests/:id/replay` queues a new delivery run and returns `202` with
+  `{ "requestId": "...", "runId": "..." }`. It returns `400 no_destination` when the endpoint has no
+  destination and `503 delivery_unavailable` when the queue is unavailable.
+- `GET /api/endpoints/:id/live` upgrades to a WebSocket for the signed-in owner. The requests page
+  uses it to prepend newly captured requests and refresh delivery details live.
+- WebSocket upgrades and all state-changing routes require a same-origin request.
+
+### Recovery and retention
+
+The five-minute cron trigger requeues requests that were stored but never queued because of a
+transient failure, and deletes requests older than seven days along with their deliveries. Expired
+sessions are removed by the same trigger.
 
 Check the database connection:
 

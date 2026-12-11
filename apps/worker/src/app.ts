@@ -3,6 +3,12 @@ import { Hono } from "hono";
 import type { AppEnv } from "./app-env";
 import { createAuthRoutes, createAuthService, requireUser } from "./features/auth";
 import { createEndpointRoutes, createEndpointService } from "./features/endpoints";
+import { createLiveRoutes } from "./features/live";
+import {
+  createRequestRoutes,
+  createRequestService,
+  createWebhookRoutes,
+} from "./features/requests";
 import { errorHandler } from "./shared/middleware/error-handler";
 
 export const app = new Hono<AppEnv>();
@@ -45,6 +51,24 @@ app.route(
     authenticate: requireUser(createAuthService),
   }),
 );
+
+app.route(
+  "/api",
+  createRequestRoutes({
+    service: createRequestService,
+    authenticate: requireUser(createAuthService),
+  }),
+);
+
+app.route(
+  "/api",
+  createLiveRoutes({
+    authenticate: requireUser(createAuthService),
+    authorizer: createRequestService,
+  }),
+);
+
+app.route("/h", createWebhookRoutes({ service: createRequestService }));
 
 app.notFound((c) => {
   if (c.req.path.startsWith("/api/")) {

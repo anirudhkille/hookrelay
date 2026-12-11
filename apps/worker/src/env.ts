@@ -1,6 +1,9 @@
 /** Messages on the delivery queue carry identifiers only, never payloads. */
 export interface DeliveryMessage {
   requestId: string;
+  runId: string;
+  attempt: number;
+  deadline: number;
 }
 
 export interface Env {

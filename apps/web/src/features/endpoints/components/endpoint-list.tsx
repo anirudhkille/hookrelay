@@ -1,7 +1,7 @@
 "use client";
 
 import type { Endpoint } from "@hookrelay/shared";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, ButtonLink } from "@/shared/ui/button";
 import { deleteEndpoint } from "../api/endpoints-api";
 
@@ -13,7 +13,17 @@ interface EndpointListProps {
 export function EndpointList({ endpoints, onDeleted }: EndpointListProps) {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copyAnnouncement, setCopyAnnouncement] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!copiedId) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => setCopiedId(null), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copiedId]);
 
   async function handleCopy(endpoint: Endpoint) {
     setError(null);
@@ -21,6 +31,7 @@ export function EndpointList({ endpoints, onDeleted }: EndpointListProps) {
     try {
       await navigator.clipboard.writeText(`${window.location.origin}/h/${endpoint.slug}`);
       setCopiedId(endpoint.id);
+      setCopyAnnouncement(`Webhook URL for ${endpoint.name} copied.`);
     } catch {
       setError("Could not copy the webhook URL.");
     }
@@ -51,6 +62,9 @@ export function EndpointList({ endpoints, onDeleted }: EndpointListProps) {
           {error}
         </p>
       ) : null}
+      <p role="status" aria-live="polite" className="sr-only">
+        {copyAnnouncement}
+      </p>
 
       <ul className="flex flex-col gap-3">
         {endpoints.map((endpoint) => (
@@ -65,7 +79,10 @@ export function EndpointList({ endpoints, onDeleted }: EndpointListProps) {
                     : "No destination yet."}
                 </p>
                 <p className="mt-1 text-xs text-muted">
-                  Created {new Date(endpoint.createdAt).toLocaleDateString()}
+                  Created{" "}
+                  <time dateTime={endpoint.createdAt}>
+                    {new Date(endpoint.createdAt).toLocaleDateString()}
+                  </time>
                 </p>
               </div>
 
@@ -80,6 +97,11 @@ export function EndpointList({ endpoints, onDeleted }: EndpointListProps) {
                 <Button
                   size="sm"
                   variant="secondary"
+                  aria-label={
+                    copiedId === endpoint.id
+                      ? `Copied webhook URL for ${endpoint.name}`
+                      : `Copy webhook URL for ${endpoint.name}`
+                  }
                   onClick={() => {
                     void handleCopy(endpoint);
                   }}
@@ -90,6 +112,7 @@ export function EndpointList({ endpoints, onDeleted }: EndpointListProps) {
                   size="sm"
                   variant="danger"
                   disabled={deletingId === endpoint.id}
+                  aria-label={`Delete ${endpoint.name}`}
                   onClick={() => {
                     void handleDelete(endpoint);
                   }}

@@ -86,11 +86,7 @@ export function AuthPanel() {
   }
 
   return (
-    <section aria-labelledby="account-heading" className="flex flex-col gap-3">
-      <h3 id="account-heading" className="text-sm font-medium">
-        Account
-      </h3>
-
+    <div className="flex flex-col gap-3">
       {flowError ? (
         <p
           role="alert"
@@ -130,7 +126,7 @@ export function AuthPanel() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted">
             Signed in as{" "}
-            <span className="font-mono text-xs text-foreground">{state.user.email}</span>
+            <span className="font-mono text-xs break-all text-foreground">{state.user.email}</span>
           </p>
           <div className="flex flex-wrap gap-2">
             <ButtonLink href="/endpoints/" variant="primary" size="sm">
@@ -152,6 +148,6 @@ export function AuthPanel() {
           </div>
         </div>
       ) : null}
-    </section>
+    </div>
   );
 }

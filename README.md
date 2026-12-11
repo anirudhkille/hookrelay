@@ -206,6 +206,12 @@ The D1 database and queue for the deployed Worker already exist; `database_id` i
 `wrangler.jsonc`. The custom domain for `hooks.anirudhkille.com` is intentionally not configured
 yet.
 
+The web build accepts an optional `NEXT_PUBLIC_SITE_URL`. It defaults to
+`https://hookrelay.anirudhkille.workers.dev` and is used for canonical URLs, Open Graph metadata,
+`robots.txt` and `sitemap.xml`. Set it when building for a different origin. Brand assets live in
+`apps/web/public`: the favicon, PNG icon sizes, manifest, and the 1200x630 `og-image.png` social
+preview. The endpoints and requests screens are marked `noindex` because they contain private data.
+
 ## Cloudflare deployment
 
 The Worker, D1 database, queue and production secrets are already configured for

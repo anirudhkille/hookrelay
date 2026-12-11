@@ -13,7 +13,7 @@ export function EndpointSidebar({ endpoints, selectedId, onSelect }: EndpointSid
   return (
     <aside className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-xs font-medium tracking-widest text-muted uppercase">Endpoints</h2>
+        <h2 className="text-xs font-medium text-muted">Endpoints</h2>
         <ButtonLink href="/endpoints/" size="sm" variant="ghost">
           Manage
         </ButtonLink>
@@ -27,8 +27,8 @@ export function EndpointSidebar({ endpoints, selectedId, onSelect }: EndpointSid
             <button
               key={endpoint.id}
               type="button"
-              aria-current={selected ? "page" : undefined}
-              className={`rounded-control border px-3 py-2 text-left transition-colors duration-150 ${
+              aria-pressed={selected}
+              className={`rounded-control border px-3 py-2 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none ${
                 selected
                   ? "border-primary/50 bg-surface-hover text-foreground"
                   : "border-transparent text-muted hover:border-border hover:bg-surface hover:text-foreground"

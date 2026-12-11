@@ -4,7 +4,9 @@ import type { Endpoint, RequestCursor, RequestDetail, RequestSummary } from "@ho
 import { useEffect, useRef, useState } from "react";
 import { fetchCurrentUser } from "@/features/auth";
 import { listEndpoints } from "@/features/endpoints";
+import { AppNav } from "@/shared/ui/app-nav";
 import { Button, ButtonLink } from "@/shared/ui/button";
+import { Kicker } from "@/shared/ui/kicker";
 import { getRequest, listRequests, replayRequest } from "../api/requests-api";
 import { parseLiveEvent } from "../live-events";
 import { EndpointSidebar } from "./endpoint-sidebar";
@@ -327,41 +329,39 @@ export function RequestsScreen() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
+      <AppNav current="requests" />
+
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="font-mono text-xs tracking-widest text-muted uppercase">Inspect</p>
+          <Kicker>Inspect</Kicker>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">Requests</h1>
           <p className="mt-2 max-w-prose text-sm text-muted">
             Every request sent to an endpoint is stored with its headers, query and raw body.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {selectedEndpoint ? (
+        {selectedEndpoint ? (
+          <span
+            role="status"
+            className="inline-flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-xs text-muted"
+          >
             <span
-              aria-live="polite"
-              className="inline-flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1 text-xs text-muted"
-            >
-              <span
-                className={`size-1.5 rounded-full ${
-                  liveState === "connected"
-                    ? "bg-success"
-                    : liveState === "connecting"
-                      ? "bg-warning"
-                      : "bg-muted"
-                }`}
-              />
-              {liveState === "connected"
-                ? "Live"
-                : liveState === "connecting"
-                  ? "Connecting"
-                  : "Offline"}
-            </span>
-          ) : null}
-          <ButtonLink href="/endpoints/" variant="ghost" size="sm">
-            Manage endpoints
-          </ButtonLink>
-        </div>
+              aria-hidden="true"
+              className={`size-1.5 rounded-full ${
+                liveState === "connected"
+                  ? "bg-success"
+                  : liveState === "connecting"
+                    ? "bg-warning"
+                    : "bg-muted"
+              }`}
+            />
+            {liveState === "connected"
+              ? "Live"
+              : liveState === "connecting"
+                ? "Connecting"
+                : "Offline"}
+          </span>
+        ) : null}
       </header>
 
       {screenState === "loading" ? (

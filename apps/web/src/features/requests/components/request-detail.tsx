@@ -35,12 +35,18 @@ function deliveryTone(status: string): "success" | "warning" | "danger" | "muted
   return "muted";
 }
 
+function deliveryLabel(status: Delivery["status"]): string {
+  return status === "success" ? "Delivered" : "Failed";
+}
+
 function DeliveryRow({ delivery }: { delivery: Delivery }) {
   return (
     <li className="flex flex-wrap items-start justify-between gap-2 border-b border-border py-2 last:border-b-0">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge tone={deliveryTone(delivery.status)}>{delivery.status}</StatusBadge>
+          <StatusBadge tone={deliveryTone(delivery.status)}>
+            {deliveryLabel(delivery.status)}
+          </StatusBadge>
           <span className="text-xs text-muted">Attempt {delivery.attempt}</span>
           {delivery.responseCode === null ? null : (
             <span className="font-mono text-xs text-muted">HTTP {delivery.responseCode}</span>
@@ -51,7 +57,9 @@ function DeliveryRow({ delivery }: { delivery: Delivery }) {
         </div>
         {delivery.error ? <p className="mt-1 text-xs text-danger">{delivery.error}</p> : null}
       </div>
-      <span className="text-xs text-muted">{formatDateTime(delivery.createdAt)}</span>
+      <time className="text-xs text-muted" dateTime={delivery.createdAt}>
+        {formatDateTime(delivery.createdAt)}
+      </time>
     </li>
   );
 }
@@ -121,11 +129,14 @@ export function RequestDetailView({
               {request.method}
             </span>
             <StatusBadge tone="success">Captured</StatusBadge>
-            <span className="text-xs text-muted">{formatDateTime(request.receivedAt)}</span>
+            <time className="text-xs text-muted" dateTime={request.receivedAt}>
+              {formatDateTime(request.receivedAt)}
+            </time>
           </div>
           <Button
             size="sm"
-            variant="secondary"
+            variant={canReplay ? "primary" : "secondary"}
+            aria-describedby={canReplay ? undefined : "replay-hint"}
             disabled={replaying || !canReplay}
             onClick={onReplay}
           >
@@ -134,7 +145,9 @@ export function RequestDetailView({
         </div>
 
         {canReplay ? null : (
-          <p className="text-xs text-muted">Add a destination URL to this endpoint to replay.</p>
+          <p id="replay-hint" className="text-xs text-muted">
+            Add a destination URL to this endpoint to replay.
+          </p>
         )}
         {replayNotice ? (
           <p role="status" className="text-xs text-success">
@@ -160,12 +173,21 @@ export function RequestDetailView({
         {request.headers.length === 0 ? (
           <p className="text-sm text-muted">No headers.</p>
         ) : (
-          <div className="overflow-x-auto rounded-control border border-border">
+          <div
+            role="region"
+            aria-label="Request headers"
+            tabIndex={0}
+            className="overflow-x-auto rounded-control border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
             <table className="w-full min-w-80 text-left text-xs">
               <thead className="bg-surface-hover text-muted">
                 <tr>
-                  <th className="px-3 py-2 font-medium">Name</th>
-                  <th className="px-3 py-2 font-medium">Value</th>
+                  <th scope="col" className="px-3 py-2 font-medium">
+                    Name
+                  </th>
+                  <th scope="col" className="px-3 py-2 font-medium">
+                    Value
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -190,12 +212,21 @@ export function RequestDetailView({
         {request.query.length === 0 ? (
           <p className="text-sm text-muted">No query parameters.</p>
         ) : (
-          <div className="overflow-x-auto rounded-control border border-border">
+          <div
+            role="region"
+            aria-label="Request query parameters"
+            tabIndex={0}
+            className="overflow-x-auto rounded-control border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
             <table className="w-full min-w-80 text-left text-xs">
               <thead className="bg-surface-hover text-muted">
                 <tr>
-                  <th className="px-3 py-2 font-medium">Name</th>
-                  <th className="px-3 py-2 font-medium">Value</th>
+                  <th scope="col" className="px-3 py-2 font-medium">
+                    Name
+                  </th>
+                  <th scope="col" className="px-3 py-2 font-medium">
+                    Value
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -230,7 +261,12 @@ export function RequestDetailView({
         {emptyBody ? (
           <p className="text-sm text-muted">Empty body.</p>
         ) : (
-          <pre className="max-h-[28rem] overflow-auto rounded-control border border-border bg-surface p-3 font-mono text-xs whitespace-pre-wrap break-all">
+          <pre
+            role="region"
+            aria-label="Request body"
+            tabIndex={0}
+            className="max-h-[28rem] overflow-auto rounded-control border border-border bg-surface p-3 font-mono text-xs break-all whitespace-pre-wrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
             {request.body.content}
           </pre>
         )}

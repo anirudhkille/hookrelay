@@ -3,7 +3,9 @@
 import type { Endpoint } from "@hookrelay/shared";
 import { useEffect, useState } from "react";
 import { fetchCurrentUser } from "@/features/auth";
+import { AppNav } from "@/shared/ui/app-nav";
 import { Button, ButtonLink } from "@/shared/ui/button";
+import { Kicker } from "@/shared/ui/kicker";
 import { listEndpoints } from "../api/endpoints-api";
 import { CreateEndpointForm } from "./create-endpoint-form";
 import { EndpointList } from "./endpoint-list";
@@ -72,18 +74,16 @@ export function EndpointsScreen() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="font-mono text-xs tracking-widest text-muted uppercase">Webhook capture</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">Endpoints</h1>
-          <p className="mt-2 max-w-prose text-sm text-muted">
-            Each endpoint gets a unique URL for senders. Open Requests to inspect what arrives.
-          </p>
-        </div>
-        <ButtonLink href="/" variant="ghost" size="sm">
-          Back home
-        </ButtonLink>
+    <div className="flex flex-col gap-8">
+      <AppNav current="endpoints" />
+
+      <header>
+        <Kicker>Capture</Kicker>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight">Endpoints</h1>
+        <p className="mt-2 max-w-prose text-sm text-muted">
+          Each endpoint gets a unique URL. Send any method, inspect the raw request, then relay it
+          to your destination.
+        </p>
       </header>
 
       {state.status === "loading" ? (

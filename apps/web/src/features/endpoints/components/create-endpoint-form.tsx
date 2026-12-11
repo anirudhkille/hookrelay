@@ -48,14 +48,16 @@ export function CreateEndpointForm({ onCreated }: CreateEndpointFormProps) {
 
   return (
     <form
+      aria-busy={submitting}
       className="rounded-card border border-border bg-surface p-4"
       onSubmit={(event) => {
         void handleSubmit(event);
       }}
     >
       <h2 className="text-sm font-medium">New endpoint</h2>
-      <p className="mt-1 text-xs text-muted">
-        The webhook URL is generated for you. Destinations must be public HTTPS URLs.
+      <p id="endpoint-form-hint" className="mt-1 text-xs text-muted">
+        The webhook URL is generated for you. Destinations must be public HTTPS URLs; you can add
+        one later.
       </p>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -69,6 +71,10 @@ export function CreateEndpointForm({ onCreated }: CreateEndpointFormProps) {
             maxLength={80}
             required
             autoComplete="off"
+            aria-describedby={
+              error ? "endpoint-form-hint endpoint-form-error" : "endpoint-form-hint"
+            }
+            aria-invalid={error ? true : undefined}
           />
         </label>
 
@@ -84,12 +90,16 @@ export function CreateEndpointForm({ onCreated }: CreateEndpointFormProps) {
             placeholder="https://example.com/webhooks"
             autoComplete="off"
             spellCheck={false}
+            aria-describedby={
+              error ? "endpoint-form-hint endpoint-form-error" : "endpoint-form-hint"
+            }
+            aria-invalid={error ? true : undefined}
           />
         </label>
       </div>
 
       {error ? (
-        <p role="alert" className="mt-4 text-xs text-danger">
+        <p id="endpoint-form-error" role="alert" className="mt-4 text-xs text-danger">
           {error}
         </p>
       ) : null}
@@ -98,7 +108,6 @@ export function CreateEndpointForm({ onCreated }: CreateEndpointFormProps) {
         <Button type="submit" variant="primary" disabled={submitting}>
           {submitting ? "Creating…" : "Create endpoint"}
         </Button>
-        <p className="text-xs text-muted">You can connect a destination later.</p>
       </div>
     </form>
   );

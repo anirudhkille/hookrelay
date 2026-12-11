@@ -1,7 +1,7 @@
 "use client";
 
 import type { Endpoint, RequestCursor, RequestSummary } from "@hookrelay/shared";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatDateTime } from "@/shared/lib/format";
 import { Button } from "@/shared/ui/button";
 
@@ -33,13 +33,25 @@ export function RequestList({
   onRetry,
 }: RequestListProps) {
   const [copied, setCopied] = useState(false);
+  const [copyAnnouncement, setCopyAnnouncement] = useState("");
+
+  useEffect(() => {
+    if (!copied) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
 
   async function copyWebhookUrl() {
     try {
       await navigator.clipboard.writeText(`${window.location.origin}/h/${endpoint.slug}`);
       setCopied(true);
+      setCopyAnnouncement("Webhook URL copied to clipboard.");
     } catch {
       setCopied(false);
+      setCopyAnnouncement("Could not copy the webhook URL.");
     }
   }
 
@@ -73,10 +85,18 @@ export function RequestList({
         <p className="mt-1 text-sm text-muted">Send a test webhook to start capturing requests.</p>
         <p className="mt-3 font-mono text-xs break-all text-muted">/h/{endpoint.slug}</p>
         <div className="mt-4">
-          <Button size="sm" variant="secondary" onClick={() => void copyWebhookUrl()}>
+          <Button
+            size="sm"
+            variant="secondary"
+            aria-label={copied ? "Webhook URL copied" : `Copy webhook URL for ${endpoint.name}`}
+            onClick={() => void copyWebhookUrl()}
+          >
             {copied ? "Copied" : "Copy webhook URL"}
           </Button>
         </div>
+        <p role="status" aria-live="polite" className="sr-only">
+          {copyAnnouncement}
+        </p>
       </div>
     );
   }
@@ -92,7 +112,7 @@ export function RequestList({
               <button
                 type="button"
                 aria-current={selected ? "true" : undefined}
-                className={`flex w-full flex-col gap-1 px-3 py-3 text-left transition-colors duration-150 ${
+                className={`flex w-full flex-col gap-1 px-3 py-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset motion-reduce:transition-none ${
                   selected ? "bg-surface-hover" : "hover:bg-surface-hover"
                 }`}
                 onClick={() => onSelect(request.id)}
@@ -103,7 +123,9 @@ export function RequestList({
                   </span>
                   <span className="truncate font-mono text-xs text-muted">{request.path}</span>
                 </span>
-                <span className="text-xs text-muted">{formatDateTime(request.receivedAt)}</span>
+                <time className="text-xs text-muted" dateTime={request.receivedAt}>
+                  {formatDateTime(request.receivedAt)}
+                </time>
               </button>
             </li>
           );

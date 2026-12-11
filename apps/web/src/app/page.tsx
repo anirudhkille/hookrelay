@@ -1,36 +1,46 @@
+import type { Metadata } from "next";
 import { AuthPanel } from "@/features/auth";
+import { Kicker } from "@/shared/ui/kicker";
+import { RelayTrace } from "@/shared/ui/relay-trace";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
 
 export default function HomePage() {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col justify-center gap-6 px-6 py-16">
-      <p className="font-mono text-xs tracking-widest text-muted uppercase">
-        Webhook capture and relay
-      </p>
+    <main
+      id="main-content"
+      className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-6 py-16"
+    >
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-center lg:gap-16">
+        <div>
+          <Kicker>Webhook relay</Kicker>
 
-      <h1 className="text-3xl font-semibold tracking-tight">HookRelay</h1>
+          <h1 className="mt-4 text-3xl font-semibold tracking-tight">Catch every webhook.</h1>
 
-      <p className="max-w-prose text-base text-muted">
-        Capture, inspect and replay webhooks, with automatic retries and signed delivery.
-      </p>
+          <p className="mt-4 max-w-prose text-base text-muted">
+            Capture raw requests, inspect every header, relay to your destination with signed
+            retries, and replay anything that failed.
+          </p>
 
-      <section className="rounded-card border border-border bg-surface p-4">
-        <h2 className="text-sm font-medium">Project status</h2>
-        <p className="mt-1 text-sm text-muted">
-          GitHub sign-in is live. Create an endpoint to get a webhook URL; captured requests can be
-          inspected now. Relay and replay land next. The API health check is available at{" "}
-          <a
-            className="font-mono text-primary underline-offset-4 hover:underline"
-            href="/api/health"
-          >
-            /api/health
-          </a>
-          .
-        </p>
-
-        <div className="mt-4 border-t border-border pt-4">
-          <AuthPanel />
+          <section aria-labelledby="account-heading" className="mt-8 border-t border-border pt-6">
+            <h2 id="account-heading" className="text-sm font-medium">
+              Account
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              Create an endpoint or jump back into your captured requests.
+            </p>
+            <div className="mt-4">
+              <AuthPanel />
+            </div>
+          </section>
         </div>
-      </section>
+
+        <RelayTrace />
+      </div>
     </main>
   );
 }

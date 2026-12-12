@@ -72,7 +72,7 @@ describe("createEndpointInputSchema", () => {
       "https://service/hooks",
       "https://2130706433/hooks",
       "https://hookrelay.anirudhkille.workers.dev/hooks",
-      "https://hooks.anirudhkille.com/hooks",
+      "https://hookrelay.anirudhkille.com/hooks",
     ]) {
       expect(
         createEndpointInputSchema.safeParse({

@@ -14,7 +14,10 @@ export const endpointSlugSchema = z
   .regex(new RegExp(`^[a-z2-7]{${ENDPOINT_SLUG_LENGTH}}$`), "invalid endpoint slug");
 
 const blockedHostnameSuffixes = [".localhost", ".local", ".internal", ".home.arpa"];
-const blockedHostnames = new Set(["hookrelay.anirudhkille.workers.dev", "hooks.anirudhkille.com"]);
+const blockedHostnames = new Set([
+  "hookrelay.anirudhkille.workers.dev",
+  "hookrelay.anirudhkille.com",
+]);
 
 function isBlockedHostname(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/\.$/, "");

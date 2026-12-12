@@ -1,5 +1,4 @@
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://hookrelay.anirudhkille.workers.dev";
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hookrelay.anirudhkille.com";
 
 export const SITE_NAME = "HookRelay";
 

@@ -36,7 +36,7 @@ Teams, billing, payload transformation.
 - Cleanup and recovery: Cron Triggers
 - Tooling: Bun, Wrangler, Oxlint, Prettier, bun test
 
-One Worker serves the static web files and the API on the same origin (hooks.anirudhkille.com).
+One Worker serves the static web files and the API on the same origin (hookrelay.anirudhkille.com).
 
 ## Architecture
 Sender -> Worker `/h/:slug` -> D1 -> Queue -> consumer -> Destination

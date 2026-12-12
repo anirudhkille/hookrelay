@@ -137,7 +137,7 @@ describe("delivery sender", () => {
     }) as unknown as typeof fetch);
 
     const result = await sender.send(
-      job({ destinationUrl: "https://hookrelay.anirudhkille.workers.dev/h" }),
+      job({ destinationUrl: "https://hookrelay.anirudhkille.com/h" }),
       1,
     );
 

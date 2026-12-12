@@ -6,7 +6,7 @@ This repository contains GitHub authentication, endpoint management, webhook cap
 queued relay with retries and HMAC signing, manual replay, live updates, per-endpoint rate limiting,
 and retention cleanup.
 
-The Worker is deployed at <https://hookrelay.anirudhkille.workers.dev>.
+The Worker is deployed at <https://hookrelay.anirudhkille.com>.
 
 ## Stack
 
@@ -203,11 +203,10 @@ Auth secrets are read from Wrangler secrets in production and from `apps/worker/
 - `SESSION_SECRET`: at least 32 random characters, used to HMAC session tokens before storage
 
 The D1 database and queue for the deployed Worker already exist; `database_id` is set in
-`wrangler.jsonc`. The custom domain for `hooks.anirudhkille.com` is intentionally not configured
-yet.
+`wrangler.jsonc`. The Worker is served on the custom domain `hookrelay.anirudhkille.com`.
 
 The web build accepts an optional `NEXT_PUBLIC_SITE_URL`. It defaults to
-`https://hookrelay.anirudhkille.workers.dev` and is used for canonical URLs, Open Graph metadata,
+`https://hookrelay.anirudhkille.com` and is used for canonical URLs, Open Graph metadata,
 `robots.txt` and `sitemap.xml`. Set it when building for a different origin. Brand assets live in
 `apps/web/public`: the favicon, PNG icon sizes, manifest, and the 1200x630 `og-image.png` social
 preview. The endpoints and requests screens are marked `noindex` because they contain private data.
@@ -215,12 +214,12 @@ preview. The endpoints and requests screens are marked `noindex` because they co
 ## Cloudflare deployment
 
 The Worker, D1 database, queue and production secrets are already configured for
-`https://hookrelay.anirudhkille.workers.dev`.
+`https://hookrelay.anirudhkille.com`.
 
 The production GitHub OAuth App must use this callback URL:
 
 ```text
-https://hookrelay.anirudhkille.workers.dev/api/auth/callback
+https://hookrelay.anirudhkille.com/api/auth/callback
 ```
 
 ### Redeploying

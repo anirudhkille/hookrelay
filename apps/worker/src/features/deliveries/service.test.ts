@@ -20,7 +20,7 @@ function job(overrides: Partial<DeliveryJob> = {}): DeliveryJob {
     method: "POST",
     headers: [],
     query: [],
-    body: new TextEncoder().encode("hello").buffer,
+    body: new TextEncoder().encode("hello").buffer as ArrayBuffer,
     destinationUrl: "https://example.com/hooks",
     signingSecret: "secret",
     ...overrides,

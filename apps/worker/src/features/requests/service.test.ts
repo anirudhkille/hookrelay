@@ -31,7 +31,7 @@ function detailRecord(overrides: Partial<RequestDetailRecord> = {}): RequestDeta
         ["content-type", "application/json"],
         ["x-github-event", "push"],
       ],
-      body: new TextEncoder().encode('{"ok":true}').buffer,
+      body: new TextEncoder().encode('{"ok":true}').buffer as ArrayBuffer,
     },
     endpoint: { id: ENDPOINT_ID, name: "Deploys", slug: SLUG },
     deliveries: [],
@@ -77,7 +77,7 @@ describe("receive", () => {
       }),
     );
 
-    const body = new TextEncoder().encode('{"hello":"world"}').buffer;
+    const body = new TextEncoder().encode('{"hello":"world"}').buffer as ArrayBuffer;
     const accepted = await service.receive(SLUG, {
       method: "POST",
       headers: [["content-type", "application/json"]],

@@ -3,7 +3,7 @@ import { encodeRequestBody } from "./body";
 
 describe("encodeRequestBody", () => {
   it("decodes UTF-8 bodies", () => {
-    const body = new TextEncoder().encode("héllo").buffer;
+    const body = new TextEncoder().encode("héllo").buffer as ArrayBuffer;
 
     expect(encodeRequestBody(body)).toEqual({
       encoding: "utf8",

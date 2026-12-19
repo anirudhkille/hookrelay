@@ -17,7 +17,7 @@ function job(overrides: Partial<DeliveryJob> = {}): DeliveryJob {
       ["x-hookrelay-id", "spoofed"],
     ],
     query: [["source", "github"]],
-    body: new TextEncoder().encode('{"ok":true}').buffer,
+    body: new TextEncoder().encode('{"ok":true}').buffer as ArrayBuffer,
     destinationUrl: "https://example.com/hooks?existing=1",
     signingSecret: SECRET,
     ...overrides,

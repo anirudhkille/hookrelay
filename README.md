@@ -10,7 +10,7 @@ The Worker is deployed at <https://hookrelay.anirudhkille.com>.
 
 ## Stack
 
-- Bun workspaces, strict TypeScript, Oxlint, Prettier, `bun test`
+- Bun workspaces, strict TypeScript, Oxlint, Prettier, `bun test`, Vitest, GitHub Actions
 - Next.js static export with Tailwind CSS v4 and Geist fonts
 - Hono on Cloudflare Workers
 - D1 with Drizzle ORM, Cloudflare Queues, SQLite-backed Durable Objects, Cron Triggers
@@ -179,12 +179,20 @@ routes are not proxied in that mode; use `bun run dev` for the combined app.
 | `bun run lint`              | Oxlint with warnings treated as errors                        |
 | `bun run format`            | Prettier write                                                |
 | `bun run typecheck`         | `tsc --noEmit` in every workspace                             |
-| `bun test`                  | Unit tests in every workspace                                 |
-| `bun run check`             | Lint, typecheck, tests and build in one go                    |
+| `bun test`                  | Unit tests in every workspace with Bun                        |
+| `bun run test:vitest`       | Run the same suite with Vitest                                |
+| `bun run check`             | Lint, typecheck, both test runs and build in one go           |
 | `bun run db:generate`       | Generate a Drizzle migration from `packages/db/src/schema.ts` |
 | `bun run db:migrate:local`  | Apply migrations to the local D1 database                     |
 | `bun run db:migrate:remote` | Apply migrations to the deployed D1 database                  |
 | `bun run deploy:dry-run`    | Bundle and validate the Worker without uploading anything     |
+
+### Continuous integration
+
+`.github/workflows/ci.yml` runs `bun install --frozen-lockfile` and `bun run check` for pull
+requests, pushes to `main`, and GitHub merge queue entries. The job is named `check`; branch
+protection on `main` requires that check to pass before merging. `vitest.config.ts` maps the
+existing `bun:test` imports to Vitest so the same tests run under both runners.
 
 ## Configuration
 

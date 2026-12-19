@@ -21,12 +21,14 @@
     "format:check": "prettier --check .",
     "typecheck": "bun run --cwd packages/shared typecheck && bun run --cwd packages/db typecheck && bun run --cwd apps/worker typecheck && bun run --cwd apps/web typecheck",
     "test": "bun test",
-    "check": "bun run lint && bun run typecheck && bun run test && bun run build"
+    "test:vitest": "vitest run",
+    "check": "bun run lint && bun run typecheck && bun run test && bun run test:vitest && bun run build"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
     "oxlint": "^1.96.0",
     "prettier": "^3.10.2",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }

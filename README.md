@@ -218,6 +218,8 @@ The web build accepts an optional `NEXT_PUBLIC_SITE_URL`. It defaults to
 `robots.txt` and `sitemap.xml`. Set it when building for a different origin. Brand assets live in
 `apps/web/public`: the favicon, PNG icon sizes, manifest, and the 1200x630 `og-image.png` social
 preview. The endpoints and requests screens are marked `noindex` because they contain private data.
+`apps/web/public/_headers` tells Cloudflare to cache the content-hashed `/_next/static/*` files as
+immutable for a year; HTML keeps the default revalidation behavior.
 
 ## Cloudflare deployment
 

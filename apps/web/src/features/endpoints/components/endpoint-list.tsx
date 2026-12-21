@@ -2,6 +2,7 @@
 
 import type { Endpoint } from "@hookrelay/shared";
 import { useEffect, useState } from "react";
+import { formatDate } from "@/shared/lib/format";
 import { Button, ButtonLink } from "@/shared/ui/button";
 import { deleteEndpoint } from "../api/endpoints-api";
 
@@ -80,9 +81,7 @@ export function EndpointList({ endpoints, onDeleted }: EndpointListProps) {
                 </p>
                 <p className="mt-1 text-xs text-muted">
                   Created{" "}
-                  <time dateTime={endpoint.createdAt}>
-                    {new Date(endpoint.createdAt).toLocaleDateString()}
-                  </time>
+                  <time dateTime={endpoint.createdAt}>{formatDate(endpoint.createdAt)}</time>
                 </p>
               </div>
 

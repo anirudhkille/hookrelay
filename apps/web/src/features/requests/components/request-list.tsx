@@ -57,9 +57,25 @@ export function RequestList({
 
   if (state === "loading") {
     return (
-      <p aria-live="polite" className="p-4 text-sm text-muted">
-        Loading requests…
-      </p>
+      <div className="p-3">
+        <p role="status" className="sr-only">
+          Loading requests…
+        </p>
+        <ul aria-hidden="true" className="flex animate-pulse flex-col gap-2">
+          {Array.from({ length: 5 }, (_, index) => (
+            <li
+              key={index}
+              className="flex flex-col gap-2 rounded-control border border-border p-3"
+            >
+              <div className="flex items-center gap-2">
+                <span className="h-5 w-12 rounded-badge bg-surface-hover" />
+                <span className="h-4 min-w-0 flex-1 rounded-badge bg-surface-hover" />
+              </div>
+              <span className="h-3 w-28 rounded-badge bg-surface-hover" />
+            </li>
+          ))}
+        </ul>
+      </div>
     );
   }
 
@@ -139,7 +155,7 @@ export function RequestList({
       ) : null}
 
       {nextCursor ? (
-        <div className="border-t border-border p-3">
+        <div className="border-t border-border p-3" aria-busy={loadingMore}>
           <Button size="sm" variant="secondary" disabled={loadingMore} onClick={onLoadMore}>
             {loadingMore ? "Loading…" : "Load older"}
           </Button>

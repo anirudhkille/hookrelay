@@ -39,6 +39,25 @@ function deliveryLabel(status: Delivery["status"]): string {
   return status === "success" ? "Delivered" : "Failed";
 }
 
+function deliveryErrorLabel(error: string): string {
+  const httpStatus = /^http_(\d{3})$/.exec(error);
+
+  if (httpStatus) {
+    return `Destination returned HTTP ${httpStatus[1]}.`;
+  }
+
+  switch (error) {
+    case "timeout":
+      return "The destination timed out.";
+    case "network_error":
+      return "Could not reach the destination.";
+    case "invalid_destination":
+      return "The destination URL is not allowed.";
+    default:
+      return error;
+  }
+}
+
 function DeliveryRow({ delivery }: { delivery: Delivery }) {
   return (
     <li className="flex flex-wrap items-start justify-between gap-2 border-b border-border py-2 last:border-b-0">
@@ -55,7 +74,9 @@ function DeliveryRow({ delivery }: { delivery: Delivery }) {
             <span className="font-mono text-xs text-muted">{delivery.durationMs} ms</span>
           )}
         </div>
-        {delivery.error ? <p className="mt-1 text-xs text-danger">{delivery.error}</p> : null}
+        {delivery.error ? (
+          <p className="mt-1 text-xs text-danger">{deliveryErrorLabel(delivery.error)}</p>
+        ) : null}
       </div>
       <time className="text-xs text-muted" dateTime={delivery.createdAt}>
         {formatDateTime(delivery.createdAt)}
@@ -265,7 +286,9 @@ export function RequestDetailView({
             role="region"
             aria-label="Request body"
             tabIndex={0}
-            className="max-h-[28rem] overflow-auto rounded-control border border-border bg-surface p-3 font-mono text-xs break-all whitespace-pre-wrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className={`max-h-[28rem] overflow-auto rounded-control border border-border bg-background p-3 font-mono text-xs whitespace-pre-wrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              request.body.encoding === "base64" ? "break-all" : "break-words"
+            }`}
           >
             {request.body.content}
           </pre>

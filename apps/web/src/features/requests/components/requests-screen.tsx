@@ -18,6 +18,13 @@ type ListState = "loading" | "ready" | "error";
 type DetailState = "idle" | "loading" | "ready" | "error";
 type LiveState = "connecting" | "connected" | "disconnected";
 
+/** Live events prepend to the list; cap it so a long session cannot grow without bound. */
+const MAX_LIVE_LIST_ITEMS = 200;
+
+function isCompactViewport(): boolean {
+  return window.matchMedia("(max-width: 1023px)").matches;
+}
+
 function replaceUrl(endpointId: string, requestId?: string | null) {
   const url = new URL(window.location.href);
   url.searchParams.set("endpoint", endpointId);
@@ -50,6 +57,8 @@ export function RequestsScreen() {
   const [replayNotice, setReplayNotice] = useState<string | null>(null);
   const [liveState, setLiveState] = useState<LiveState>("disconnected");
   const selectedRequestIdRef = useRef<string | null>(null);
+  const listSectionRef = useRef<HTMLElement | null>(null);
+  const detailSectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -179,6 +188,7 @@ export function RequestsScreen() {
     let active = true;
     let socket: WebSocket | null = null;
     let reconnectTimer: number | undefined;
+    let openedOnce = false;
 
     const connect = () => {
       if (!active) {
@@ -198,11 +208,18 @@ export function RequestsScreen() {
         }
 
         setLiveState("connected");
-        setListVersion((version) => version + 1);
 
-        if (selectedRequestIdRef.current) {
-          setDetailVersion((version) => version + 1);
+        // The first open follows the initial fetch, which is already current.
+        // A reconnect may have missed events, so refresh then.
+        if (openedOnce) {
+          setListVersion((version) => version + 1);
+
+          if (selectedRequestIdRef.current) {
+            setDetailVersion((version) => version + 1);
+          }
         }
+
+        openedOnce = true;
       });
 
       nextSocket.addEventListener("message", (event) => {
@@ -217,10 +234,14 @@ export function RequestsScreen() {
         }
 
         if (parsed.type === "request") {
-          setRequests((current) => [
-            parsed.request,
-            ...current.filter((candidate) => candidate.id !== parsed.request.id),
-          ]);
+          setRequests((current) => {
+            const next = [
+              parsed.request,
+              ...current.filter((candidate) => candidate.id !== parsed.request.id),
+            ];
+
+            return next.length > MAX_LIVE_LIST_ITEMS ? next.slice(0, MAX_LIVE_LIST_ITEMS) : next;
+          });
         } else if (parsed.requestId === selectedRequestIdRef.current) {
           setDetailVersion((version) => version + 1);
         }
@@ -270,6 +291,12 @@ export function RequestsScreen() {
     setReplayError(null);
     setReplayNotice(null);
     replaceUrl(selectedEndpointId, id);
+
+    // On one-column layouts the list is hidden once a request opens, so move
+    // focus with the user instead of leaving it on a hidden element.
+    if (isCompactViewport()) {
+      window.requestAnimationFrame(() => detailSectionRef.current?.focus());
+    }
   }
 
   function handleBack() {
@@ -281,6 +308,10 @@ export function RequestsScreen() {
 
     if (selectedEndpointId) {
       replaceUrl(selectedEndpointId);
+    }
+
+    if (isCompactViewport()) {
+      window.requestAnimationFrame(() => listSectionRef.current?.focus());
     }
   }
 
@@ -442,8 +473,10 @@ export function RequestsScreen() {
             </div>
 
             <section
+              ref={listSectionRef}
+              tabIndex={-1}
               aria-labelledby="request-list-heading"
-              className={`flex-col overflow-hidden rounded-card border border-border bg-surface lg:sticky lg:top-6 ${
+              className={`flex-col overflow-hidden rounded-card border border-border bg-surface focus:outline-none lg:sticky lg:top-6 ${
                 selectedRequestId ? "hidden lg:flex" : "flex"
               }`}
             >
@@ -469,8 +502,10 @@ export function RequestsScreen() {
             </section>
 
             <section
+              ref={detailSectionRef}
+              tabIndex={-1}
               aria-labelledby="request-detail-heading"
-              className={`min-h-80 flex-col rounded-card border border-border bg-surface p-4 lg:p-5 ${
+              className={`min-h-80 flex-col rounded-card border border-border bg-surface p-4 focus:outline-none lg:p-5 ${
                 selectedRequestId ? "flex" : "hidden lg:flex"
               }`}
             >

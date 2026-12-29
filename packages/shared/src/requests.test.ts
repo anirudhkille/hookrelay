@@ -1,5 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import {
+  DELIVERY_BACKOFF_SECONDS,
+  DELIVERY_MAX_ATTEMPTS,
   REQUEST_BODY_MAX_BYTES,
   requestDetailSchema,
   requestListQuerySchema,
@@ -124,5 +126,17 @@ describe("webhookAcceptedResponseSchema", () => {
 describe("body limit", () => {
   it("is 256 KB", () => {
     expect(REQUEST_BODY_MAX_BYTES).toBe(262_144);
+  });
+});
+
+describe("delivery retry schedule", () => {
+  it("has one backoff delay between each pair of attempts", () => {
+    expect(DELIVERY_BACKOFF_SECONDS).toHaveLength(DELIVERY_MAX_ATTEMPTS - 1);
+  });
+
+  it("completes all retries within one hour", () => {
+    const totalSeconds = DELIVERY_BACKOFF_SECONDS.reduce((sum, seconds) => sum + seconds, 0);
+
+    expect(totalSeconds).toBeLessThanOrEqual(60 * 60);
   });
 });
